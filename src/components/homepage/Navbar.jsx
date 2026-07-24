@@ -3,30 +3,28 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { redirect, usePathname } from "next/navigation";
 
 import { Button, Avatar } from "@heroui/react";
 
 import { HiOutlineMenuAlt3, HiOutlineX } from "react-icons/hi";
+import { authClient } from "@/lib/auth-client";
+
 
 // ==========================================================
-// Fake Auth
-// ==========================================================
 
-// Change these values for testing
-
-const isLoggedIn = true;
-
-// user | pharmacist | admin
-const role = "pharmacist";
-
-// ==========================================================
 
 export default function Navbar() {
+  const userData = authClient.useSession()
+  const user = userData.data?.user;
+  console.log("User Data:", user);
+  const isLoggedIn = !!user;
+  const role = user?.role;
   const pathname = usePathname();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
 
   useEffect(() => {
     const handleScroll = () => {
@@ -58,41 +56,41 @@ export default function Navbar() {
   const userLinks = [
     {
       title: "My Cart",
-      href: "/my-cart",
+      href: "/user/my-cart",
     },
     {
       title: "Profile",
-      href: "/profile",
+      href: "/user/user-profile",
     },
   ];
 
   const pharmacistLinks = [
     {
       title: "My Listings",
-      href: "/my-listings",
+      href: "/pharmacist/my-listings",
     },
     {
       title: "Add Medicine",
-      href: "/add-medicine",
+      href: "/pharmacist/add-medicine",
     },
     {
       title: "Profile",
-      href: "/profile",
+      href: "/pharmacist/pharmacist-profile",
     },
   ];
 
   const adminLinks = [
     {
       title: "Manage Users",
-      href: "/manage-users",
+      href: "/admin/manage-users",
     },
     {
       title: "Manage Pharmacists",
-      href: "/manage-pharmacists",
+      href: "/admin/manage-pharmacists",
     },
     {
       title: "Manage Medicines",
-      href: "/manage-medicines",
+      href: "/admin/manage-medicines",
     },
   ];
 
@@ -120,13 +118,17 @@ export default function Navbar() {
       ? "text-[#16B7A8]"
       : "text-slate-700 hover:text-[#16B7A8]";
 
+  const handleLogOut = async () => {
+    await authClient.signOut()
+    redirect('/auth/login')
+  }
+
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
-        scrolled
-          ? "bg-white shadow-md"
-          : "bg-white border-b border-slate-200"
-      }`}
+      className={`sticky top-0 z-50 w-full transition-all duration-300 ${scrolled
+        ? "bg-white shadow-md"
+        : "bg-white border-b border-slate-200"
+        }`}
     >
       <div className="mx-auto flex py-2 w-10/12 items-center justify-between">
 
@@ -184,40 +186,40 @@ export default function Navbar() {
 
           {!isLoggedIn ? (
             <>
-              <Button
-                as={Link}
-                href="/login"
-                variant="outline"
-                className="border-[#0F4C81] px-6 font-semibold text-[#0F4C81]"
-              >
-                LogIn
-              </Button>
+              <Link href="/auth/login">
+                <Button
+                  variant="outline"
+                  className="border-[#0F4C81] px-6 font-semibold text-[#0F4C81]"
+                >
+                  LogIn
+                </Button>
+              </Link>
 
-              <Button
-                as={Link}
-                href="/register"
-                variant="primary"
-                className="bg-[#16B7A8] px-6 font-semibold text-white hover:bg-[#13a294]"
-              >
-                Register
-              </Button>
+              <Link href="/auth/register">
+                <Button
+                  variant="primary"
+                  className="bg-[#16B7A8] px-6 font-semibold text-white hover:bg-[#13a294]"
+                >
+                  Register
+                </Button>
+              </Link>
             </>
           ) : (
             <div className="flex items-center gap-4">
 
-              <Avatar
-                size="md"
-                src="https://i.pravatar.cc/150?img=12"
-              />
+              <Avatar size='md'>
+                <Avatar.Image referrerPolicy="no-referrer" alt={user?.name} src={user?.image} />
+                <Avatar.Fallback>{user?.name[0]}</Avatar.Fallback>
+              </Avatar>
 
               <div>
 
                 <h3 className="text-sm font-bold text-slate-800">
-                  Banabir Barua
+                  {user?.name}
                 </h3>
 
                 <p className="text-xs capitalize text-slate-500">
-                  {role}
+                  {user?.role}
                 </p>
 
               </div>
@@ -226,6 +228,7 @@ export default function Navbar() {
                 color="danger"
                 variant="danger-soft"
                 className="font-semibold text-[#842029] hover:bg-[#f8d7da] border border-[#842029]"
+                onClick={handleLogOut}
               >
                 Logout
               </Button>
@@ -251,14 +254,13 @@ export default function Navbar() {
         </button>
 
       </div>
-            {/* ========================================================== */}
+      {/* ========================================================== */}
       {/* Mobile Menu */}
       {/* ========================================================== */}
 
       <div
-        className={`overflow-hidden border-t border-slate-200 bg-white transition-all duration-300 lg:hidden ${
-          mobileMenuOpen ? "max-h-[700px]" : "max-h-0 border-none"
-        }`}
+        className={`overflow-hidden border-t border-slate-200 bg-white transition-all duration-300 lg:hidden ${mobileMenuOpen ? "max-h-[700px]" : "max-h-0 border-none"
+          }`}
       >
         <div className="space-y-2 px-6 py-5">
 
@@ -269,11 +271,10 @@ export default function Navbar() {
               key={link.href}
               href={link.href}
               onClick={() => setMobileMenuOpen(false)}
-              className={`block rounded-xl px-4 py-3 text-base font-medium transition-all duration-300 ${
-                pathname === link.href
-                  ? "bg-[#16B7A8]/10 text-[#16B7A8]"
-                  : "text-slate-700 hover:bg-slate-100 hover:text-[#16B7A8]"
-              }`}
+              className={`block rounded-xl px-4 py-3 text-base font-medium transition-all duration-300 ${pathname === link.href
+                ? "bg-[#16B7A8]/10 text-[#16B7A8]"
+                : "text-slate-700 hover:bg-slate-100 hover:text-[#16B7A8]"
+                }`}
             >
               {link.title}
             </Link>
@@ -286,24 +287,24 @@ export default function Navbar() {
           {!isLoggedIn && (
             <div className="mt-6 space-y-3 border-t border-slate-200 pt-5">
 
-              <Button
-                as={Link}
-                href="/login"
-                variant="bordered"
-                className="w-full border-[#0F4C81] font-semibold text-[#0F4C81]"
-                onPress={() => setMobileMenuOpen(false)}
-              >
-                Login
-              </Button>
+              <Link href={'/auth/login'}>
+                <Button
+                  variant="bordered"
+                  className="w-full border-[#0F4C81] font-semibold text-[#0F4C81]"
+                  onPress={() => setMobileMenuOpen(false)}
+                >
+                  LogIn
+                </Button>
+              </Link>
 
-              <Button
-                as={Link}
-                href="/register"
-                className="w-full bg-[#16B7A8] font-semibold text-white"
-                onPress={() => setMobileMenuOpen(false)}
-              >
-                Register
-              </Button>
+              <Link href={'/auth/register'}>
+                <Button
+                  className="w-full bg-[#16B7A8] font-semibold text-white"
+                  onPress={() => setMobileMenuOpen(false)}
+                >
+                  Register
+                </Button>
+              </Link>
 
             </div>
           )}
@@ -317,19 +318,19 @@ export default function Navbar() {
 
               <div className="mb-5 flex items-center gap-4">
 
-                <Avatar
-                  size="lg"
-                  src="https://i.pravatar.cc/150?img=12"
-                />
+                <Avatar size='md'>
+                  <Avatar.Image referrerPolicy="no-referrer" alt={user?.name} src={user?.image} />
+                  <Avatar.Fallback>{user?.name[0]}</Avatar.Fallback>
+                </Avatar>
 
                 <div>
 
                   <h3 className="text-base font-bold text-slate-800">
-                    Banabir Barua
+                    {user.name}
                   </h3>
 
                   <p className="text-sm capitalize text-slate-500">
-                    {role}
+                    {user.role}
                   </p>
 
                 </div>
@@ -340,6 +341,7 @@ export default function Navbar() {
                 color="danger"
                 variant="danger-soft"
                 className="w-full font-semibold border border-[#842029]"
+                onClick={handleLogOut}
               >
                 Logout
               </Button>

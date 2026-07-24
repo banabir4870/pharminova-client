@@ -4,10 +4,11 @@ import { motion } from "framer-motion";
 import { Button, Input } from "@heroui/react";
 import { FaArrowRight, FaSearch } from "react-icons/fa";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function HeroSection() {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-cyan-50 via-white to-blue-50">
+    <section id="banner" className="relative overflow-hidden bg-gradient-to-br from-cyan-50 via-white to-blue-50">
 
       {/* Background Blur */}
 
@@ -129,7 +130,7 @@ export default function HeroSection() {
 
               size="lg"
 
-              endContent={<FaArrowRight />}
+              endcontent={<FaArrowRight />}
 
               className="bg-[#16B7A8] px-8 font-semibold text-white"
 
@@ -156,31 +157,35 @@ export default function HeroSection() {
 
           >
 
-            <Button
+            <Link href={'/all-medicines'}>
+              <Button
 
-              size="lg"
+                size="lg"
 
-              className="bg-[#0F4C81] px-8 text-white font-semibold"
+                className="bg-[#0F4C81] px-8 text-white font-semibold"
 
-            >
+              >
 
-              Explore Medicines
+                Explore Medicines
 
-            </Button>
+              </Button>
+            </Link>
 
-            <Button
+            <Link href={'/ask-ai'}>
+              <Button
 
-              size="lg"
+                size="lg"
 
-              variant="bordered"
+                variant="bordered"
 
-              className="border-[#16B7A8] text-[#16B7A8] font-semibold"
+                className="border-[#16B7A8] text-[#16B7A8] font-semibold"
 
-            >
+              >
 
-              Ask AI
+                Ask AI
 
-            </Button>
+              </Button>
+            </Link>
 
           </motion.div>
 
@@ -250,7 +255,7 @@ export default function HeroSection() {
           </motion.div>
 
         </motion.div>
-                {/* ====================================================== */}
+        {/* ====================================================== */}
         {/* RIGHT SIDE */}
         {/* ====================================================== */}
 
