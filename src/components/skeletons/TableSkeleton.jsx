@@ -1,32 +1,31 @@
-import React from "react";
-import { Skeleton, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from "@heroui/react";
+import { Skeleton } from "@heroui/react";
 
 export default function TableSkeleton({ rows = 5, columns = 4 }) {
-  const rowArray = Array.from({ length: rows });
-  const colArray = Array.from({ length: columns });
-
   return (
-    <div className="w-full overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-xl">
-      <Table aria-label="Loading skeleton table" removeWrapper>
-        <TableHeader>
-          {colArray.map((_, index) => (
-            <TableColumn key={`th-${index}`}>
-              <Skeleton className="h-4 w-20 rounded-md" />
-            </TableColumn>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {rowArray.map((_, rowIndex) => (
-            <TableRow key={`tr-${rowIndex}`}>
-              {colArray.map((_, colIndex) => (
-                <TableCell key={`td-${rowIndex}-${colIndex}`}>
-                  <Skeleton className="h-6 w-3/4 rounded-md" />
-                </TableCell>
+    <div className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-xl">
+      <table className="w-full border-collapse">
+        <thead>
+          <tr className="border-b border-slate-200">
+            {Array.from({ length: columns }).map((_, i) => (
+              <th key={i} className="p-5">
+                <Skeleton className="h-4 w-20 rounded-md" />
+              </th>
+            ))}
+          </tr>
+        </thead>
+
+        <tbody>
+          {Array.from({ length: rows }).map((_, row) => (
+            <tr key={row} className="border-b border-slate-100">
+              {Array.from({ length: columns }).map((_, col) => (
+                <td key={col} className="p-5">
+                  <Skeleton className="h-6 w-full rounded-md" />
+                </td>
               ))}
-            </TableRow>
+            </tr>
           ))}
-        </TableBody>
-      </Table>
+        </tbody>
+      </table>
     </div>
   );
 }
